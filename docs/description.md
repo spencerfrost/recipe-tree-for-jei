@@ -4,7 +4,7 @@ EMI's recipe tree, for JEI. Pick a recipe for each ingredient of an item and see
 
 Made for Minecraft 1.18.2 packs that use JEI, such as Vault Hunters and Wold's Vaults. Works with every 1.18.2 JEI build from 10.2.1 to the latest.
 
-![A recipe tree for an enchanting table](https://raw.githubusercontent.com/spencerfrost/jei-recipe-tree/main/docs/screenshots/tree.png)
+![A recipe tree for an enchanting table](https://raw.githubusercontent.com/spencerfrost/recipe-tree-for-jei/main/docs/screenshots/tree.png)
 
 ## How to use it
 
@@ -13,7 +13,7 @@ Every recipe in JEI gets two small buttons next to the **+** button:
 - **Tree**: opens a recipe tree for that recipe.
 - **Star**: makes it the default recipe for that item. Trees use your default recipes on their own.
 
-![The tree and star buttons on a JEI recipe](https://raw.githubusercontent.com/spencerfrost/jei-recipe-tree/main/docs/screenshots/buttons.png)
+![The tree and star buttons on a JEI recipe](https://raw.githubusercontent.com/spencerfrost/recipe-tree-for-jei/main/docs/screenshots/buttons.png)
 
 In the tree:
 
@@ -28,7 +28,7 @@ The bottom of the tree shows the **total cost** in raw materials and the **lefto
 
 Your tree and default recipes are saved between sessions. **Open recipe tree** reopens your last tree: bind a key for it in Controls.
 
-![A larger tree in Wold's Vaults](https://raw.githubusercontent.com/spencerfrost/jei-recipe-tree/main/docs/screenshots/modpack-tree.png)
+![A larger tree in Wold's Vaults](https://raw.githubusercontent.com/spencerfrost/recipe-tree-for-jei/main/docs/screenshots/modpack-tree.png)
 
 ## Details
 
@@ -39,4 +39,4 @@ Your tree and default recipes are saved between sessions. **Open recipe tree** r
 
 The tree maths is a port of [EMI](https://modrinth.com/mod/emi)'s recipe tree (MIT licence). Thanks to Emi for the original design.
 
-Source and issues: [GitHub](https://github.com/spencerfrost/jei-recipe-tree). MIT licence.
+Source and issues: [GitHub](https://github.com/spencerfrost/recipe-tree-for-jei). MIT licence.

@@ -1,13 +1,13 @@
 modLoader="javafml"
 loaderVersion="[40,)"
 license="MIT"
-issueTrackerURL="https://github.com/spencerfrost/jei-recipe-tree/issues"
+issueTrackerURL="https://github.com/spencerfrost/recipe-tree-for-jei/issues"
 
 [[mods]]
 modId="jeitree"
 version="${version}"
 displayName="Recipe Tree for JEI"
-displayURL="https://github.com/spencerfrost/jei-recipe-tree"
+displayURL="https://github.com/spencerfrost/recipe-tree-for-jei"
 authors="spencerfrost"
 logoFile="jeitree_logo.png"
 logoBlur=false
