@@ -1,11 +1,16 @@
 modLoader="javafml"
 loaderVersion="[40,)"
 license="MIT"
+issueTrackerURL="https://github.com/spencerfrost/jei-recipe-tree/issues"
 
 [[mods]]
 modId="jeitree"
 version="${version}"
 displayName="JEI Recipe Tree"
+displayURL="https://github.com/spencerfrost/jei-recipe-tree"
+authors="spencerfrost"
+logoFile="jeitree_logo.png"
+logoBlur=false
 description='''
 EMI-style recipe tree (bill of materials) for JEI: pick a recipe for each ingredient and see total raw materials and leftovers.
 '''

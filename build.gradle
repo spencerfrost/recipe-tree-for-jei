@@ -1,5 +1,6 @@
 plugins {
     id "dev.architectury.loom" version "1.5-SNAPSHOT"
+    id "com.hypherionmc.modutils.modpublisher" version "2.2.4"
 }
 
 base.archivesName = project.archives_base_name
@@ -65,3 +66,38 @@ tasks.register("checkJeiCompat", Exec) {
     }
 }
 tasks.named("check") { dependsOn "checkJeiCompat" }
+
+// ---------------------------------------------------------------- publishing
+// Upload to CurseForge and Modrinth: scripts/publish.sh (loads the tokens from .env).
+// `./gradlew publishMod -Pdry` checks everything without uploading.
+
+/** The CHANGELOG.md section for this version: from its "## <version>" heading to the next "## ". */
+def changelogFor = { String ver ->
+    def lines = file("CHANGELOG.md").readLines("UTF-8")
+    int start = lines.findIndexOf { it.trim() == "## ${ver}" || it.startsWith("## ${ver} ") }
+    if (start < 0) throw new GradleException("CHANGELOG.md has no '## ${ver}' section")
+    def rest = lines.drop(start + 1)
+    int end = rest.findIndexOf { it.startsWith("## ") }
+    return (end < 0 ? rest : rest.take(end)).join("\n").trim()
+}
+
+publisher {
+    apiKeys {
+        curseforge System.getenv("CURSEFORGE_ACCESS_TOKEN")
+        modrinth System.getenv("MODRINTH_ACCESS_TOKEN")
+    }
+    debug = project.hasProperty("dry")
+
+    curseID = project.curseforge_id
+    modrinthID = project.modrinth_id
+    versionType = "release"
+    changelog = changelogFor(project.mod_version)
+    version = project.version
+    displayName = "JEI Recipe Tree ${project.mod_version}"
+    setGameVersions("1.18.2")
+    setLoaders("forge")
+    setCurseEnvironment("client")
+    artifact = remapJar
+    curseDepends { required("jei") }
+    modrinthDepends { required("jei") }
+}
