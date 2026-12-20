@@ -6,7 +6,7 @@ issueTrackerURL="https://github.com/spencerfrost/jei-recipe-tree/issues"
 [[mods]]
 modId="jeitree"
 version="${version}"
-displayName="JEI Recipe Tree"
+displayName="Recipe Tree for JEI"
 displayURL="https://github.com/spencerfrost/jei-recipe-tree"
 authors="spencerfrost"
 logoFile="jeitree_logo.png"

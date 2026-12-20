@@ -78,7 +78,7 @@ public final class TreeStorage {
             }
             Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) {
-            LOG.error("JEI Recipe Tree: failed to save {}", file, e);
+            LOG.error("Recipe Tree for JEI: failed to save {}", file, e);
         }
     }
 
@@ -92,7 +92,7 @@ public final class TreeStorage {
         try (Reader r = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
             root = GSON.fromJson(r, JsonObject.class);
         } catch (Exception e) {
-            LOG.error("JEI Recipe Tree: can't read {}, starting empty", file, e);
+            LOG.error("Recipe Tree for JEI: can't read {}, starting empty", file, e);
             defaults.clear();
             return null;
         }
@@ -106,14 +106,14 @@ public final class TreeStorage {
             for (JsonElement e : root.getAsJsonArray("defaults")) keys.add(e.getAsString());
         }
         int missing = defaults.load(keys, resolver);
-        if (missing > 0) LOG.info("JEI Recipe Tree: {} saved default recipe(s) no longer exist and were dropped", missing);
+        if (missing > 0) LOG.info("Recipe Tree for JEI: {} saved default recipe(s) no longer exist and were dropped", missing);
 
         if (!root.has("tree") || !root.get("tree").isJsonObject()) return null;
         try {
             JsonObject t = root.getAsJsonObject("tree");
             TreeRecipe goalRecipe = resolver.apply(t.get("goalRecipe").getAsString());
             if (goalRecipe == null || goalRecipe.outputs().isEmpty()) {
-                LOG.info("JEI Recipe Tree: the saved tree's recipe no longer exists");
+                LOG.info("Recipe Tree for JEI: the saved tree's recipe no longer exists");
                 return null;
             }
             String goalKey = t.has("goal") ? t.get("goal").getAsString() : null;
@@ -135,7 +135,7 @@ public final class TreeStorage {
                         if (r != null) tree.resolutions().put(e.getKey(), r); else lost++;
                     }
                 }
-                if (lost > 0) LOG.info("JEI Recipe Tree: {} recipe choice(s) in the saved tree no longer exist", lost);
+                if (lost > 0) LOG.info("Recipe Tree for JEI: {} recipe choice(s) in the saved tree no longer exist", lost);
             }
             if (t.has("collapsed")) {
                 for (JsonElement e : t.getAsJsonArray("collapsed")) tree.collapsed.add(e.getAsString());
@@ -143,7 +143,7 @@ public final class TreeStorage {
             tree.recalculate();
             return tree;
         } catch (Exception e) {
-            LOG.error("JEI Recipe Tree: saved tree is broken, ignoring it", e);
+            LOG.error("Recipe Tree for JEI: saved tree is broken, ignoring it", e);
             return null;
         }
     }

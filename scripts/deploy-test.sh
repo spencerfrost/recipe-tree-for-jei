@@ -13,7 +13,7 @@ MODS="$INST_DIR/minecraft/mods"
 LOG="$INST_DIR/minecraft/logs/latest.log"
 
 if [[ "${1:-}" == "--log" ]]; then
-    grep -nE 'jeitree|JEI Recipe Tree|Exception|Caused by' "$LOG" | grep -vE 'ExceptionInInitializer.*OptiFine' | tail -60
+    grep -nE 'jeitree|Recipe Tree for JEI|Exception|Caused by' "$LOG" | grep -vE 'ExceptionInInitializer.*OptiFine' | tail -60
     exit 0
 fi
 

@@ -61,7 +61,7 @@ public final class LegacyJei {
             return out;
         } catch (Throwable t) {
             layoutsBroken = true;
-            LOG.error("JEI Recipe Tree: can't read JEI 10.2's recipe layouts, so recipe screen buttons are off", t);
+            LOG.error("Recipe Tree for JEI: can't read JEI 10.2's recipe layouts, so recipe screen buttons are off", t);
             return List.of();
         }
     }
@@ -80,7 +80,7 @@ public final class LegacyJei {
             return Optional.of(out);
         } catch (Throwable t) {
             slotsBroken = true;
-            LOG.error("JEI Recipe Tree: can't read recipe slots from JEI 10.2 internals", t);
+            LOG.error("Recipe Tree for JEI: can't read recipe slots from JEI 10.2 internals", t);
             return Optional.empty();
         }
     }

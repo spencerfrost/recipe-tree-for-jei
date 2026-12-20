@@ -52,7 +52,7 @@ public final class RecipeIndex {
         try {
             return JeiCompat.slots(recipes, category, recipe).orElse(List.of());
         } catch (Throwable t) {
-            LOG.warn("JEI Recipe Tree: recipe in {} failed to lay out", category.getRecipeType().getUid(), t);
+            LOG.warn("Recipe Tree for JEI: recipe in {} failed to lay out", category.getRecipeType().getUid(), t);
             return List.of();
         }
     }

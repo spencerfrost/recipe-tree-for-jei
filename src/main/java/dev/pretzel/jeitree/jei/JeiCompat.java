@@ -45,7 +45,7 @@ public final class JeiCompat {
     public static void logOnce() {
         String version = ModList.get().getModContainerById("jei")
             .map(c -> c.getModInfo().getVersion().toString()).orElse("?");
-        LOG.info("JEI Recipe Tree: JEI {}: recipe slots via {}, recipe buttons via {}", version,
+        LOG.info("Recipe Tree for JEI: JEI {}: recipe slots via {}, recipe buttons via {}", version,
             SLOTS_VIEW ? "API" : "internals", BUTTON_API ? "API" : "screen events");
     }
 

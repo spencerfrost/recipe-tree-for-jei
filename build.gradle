@@ -93,7 +93,7 @@ publisher {
     versionType = "release"
     changelog = changelogFor(project.mod_version)
     version = project.version
-    displayName = "JEI Recipe Tree ${project.mod_version}"
+    displayName = "Recipe Tree for JEI ${project.mod_version}"
     setGameVersions("1.18.2")
     setLoaders("forge")
     setCurseEnvironment("client")

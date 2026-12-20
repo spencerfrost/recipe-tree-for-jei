@@ -1,4 +1,4 @@
-# JEI Recipe Tree
+# Recipe Tree for JEI
 
 A client-side Forge 1.18.2 addon for JEI that adds EMI's **recipe tree** (bill of materials): pick a recipe for each ingredient, and see the total raw materials and the leftovers. The tree maths is a port of EMI's `bom` package (MIT).
 
@@ -41,7 +41,7 @@ The mod has **no mixins**, so it can't clash with other mods' JEI mixins (Wold's
 | 10.61 and later | public `IRecipeLayoutDrawable.getRecipeSlotsView()` | public recipe button API (`IAdvancedRegistration.addRecipeButtonFactory`), in [`ModernButtons`](src/main/java/dev/pretzel/jeitree/gui/ModernButtons.java) |
 | 10.2.x | [`LegacyJei`](src/main/java/dev/pretzel/jeitree/jei/LegacyJei.java) reads `RecipeLayoutLegacyAdapter.recipeLayout` by reflection | drawn and clicked through Forge screen events ([`RecipesGuiButtons`](src/main/java/dev/pretzel/jeitree/gui/RecipesGuiButtons.java)), reading `RecipesGui.recipeLayouts` by reflection |
 
-The mod compiles against the newest 1.18.2 JEI API. `LegacyJei` only ever touches JEI internals by name, so nothing links against internal classes. If the reflection fails, the mod logs one error and turns that feature off; it doesn't crash. The JEI log line `JEI Recipe Tree: JEI <version>: recipe slots via …, recipe buttons via …` shows which path is in use.
+The mod compiles against the newest 1.18.2 JEI API. `LegacyJei` only ever touches JEI internals by name, so nothing links against internal classes. If the reflection fails, the mod logs one error and turns that feature off; it doesn't crash. The JEI log line `Recipe Tree for JEI: JEI <version>: recipe slots via …, recipe buttons via …` shows which path is in use.
 
 `./gradlew check` runs [`scripts/check-jei-compat.py`](scripts/check-jei-compat.py). It reads our compiled classes, lists every JEI class, method and field they reference, and fails if any is missing from JEI 10.2.1.1006 or the newest build, unless it's in code behind a `JeiCompat` check.
 

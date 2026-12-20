@@ -1,4 +1,4 @@
-# JEI Recipe Tree
+# Recipe Tree for JEI
 
 EMI's recipe tree, for JEI. Pick a recipe for each ingredient of an item and see everything it takes: the raw materials, how many crafts of each step, and what's left over.
 

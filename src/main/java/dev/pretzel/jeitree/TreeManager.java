@@ -29,10 +29,10 @@ public final class TreeManager {
         try {
             tree = STORAGE.load(DEFAULTS, index::byKey);
         } catch (Throwable t) {
-            LOG.error("JEI Recipe Tree: failed to load saved data", t);
+            LOG.error("Recipe Tree for JEI: failed to load saved data", t);
             tree = null;
         }
-        LOG.info("JEI Recipe Tree: loaded {} default(s){} in {} ms", DEFAULTS.keys().size(),
+        LOG.info("Recipe Tree for JEI: loaded {} default(s){} in {} ms", DEFAULTS.keys().size(),
             tree != null ? " and a saved tree" : "", (System.nanoTime() - start) / 1_000_000);
     }
 

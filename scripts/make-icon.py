@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""32x32 pixel-art icon for JEI Recipe Tree: a Minecraft-style panel with a recipe tree.
+"""32x32 pixel-art icon for Recipe Tree for JEI: a Minecraft-style panel with a recipe tree.
 
 Usage: scripts/make-icon.py <out-dir>  (writes icon32.png, icon128.png, icon512.png)
 """
