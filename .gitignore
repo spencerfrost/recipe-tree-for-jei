@@ -1,0 +1,7 @@
+reference/
+build/
+run/
+.gradle/
+.idea/
+*.iml
+out/

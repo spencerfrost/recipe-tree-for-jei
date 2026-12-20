@@ -1,0 +1,32 @@
+modLoader="javafml"
+loaderVersion="[40,)"
+license="MIT"
+
+[[mods]]
+modId="jeitree"
+version="${version}"
+displayName="JEI Recipe Tree"
+description='''
+EMI-style recipe tree (bill of materials) for JEI: pick a recipe for each ingredient and see total raw materials and leftovers.
+'''
+
+[[dependencies.jeitree]]
+    modId="forge"
+    mandatory=true
+    versionRange="[40,)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.jeitree]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.18.2,1.19)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.jeitree]]
+    modId="jei"
+    mandatory=true
+    versionRange="[10.2.1,10.3)"
+    ordering="AFTER"
+    side="CLIENT"

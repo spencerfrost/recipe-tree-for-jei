@@ -1,0 +1,42 @@
+{
+  "key.categories.jeitree": "JEI Recipe Tree",
+  "key.jeitree.open": "Open recipe tree",
+
+  "jeitree.button.tree": "View recipe tree",
+  "jeitree.button.use": "Use this recipe for %s",
+  "jeitree.button.default.set": "Set as default recipe",
+  "jeitree.button.default.unset": "Default recipe (click to remove)",
+  "jeitree.button.default.hint": "Trees use default recipes automatically",
+
+  "jeitree.screen.title": "Recipe Tree",
+  "jeitree.screen.empty.1": "No recipe tree yet.",
+  "jeitree.screen.empty.2": "Open a recipe in JEI and click the tree button next to it.",
+  "jeitree.screen.total": "Total cost",
+  "jeitree.screen.leftovers": "Leftovers",
+  "jeitree.screen.no_recipes": "No recipes make %s",
+  "jeitree.screen.batches": "Batches: %s",
+  "jeitree.screen.batches.hint": "Scroll to change (Shift: ×10). Right-click: least waste.",
+  "jeitree.screen.pick": "Pick one for %s",
+  "jeitree.screen.pick.hint": "Click one to use it. Esc to cancel.",
+
+  "jeitree.tooltip.choose": "Left-click: choose a recipe",
+  "jeitree.tooltip.choose_tag": "Left-click: pick which one to use",
+  "jeitree.tooltip.fold": "Right-click: fold / unfold",
+  "jeitree.tooltip.unresolve": "Shift+right-click: treat as raw material",
+  "jeitree.tooltip.reset": "Shift+right-click: use the default recipe again",
+  "jeitree.tooltip.repick": "Shift+right-click: forget the pick",
+  "jeitree.tooltip.recipe": "Made with: %s",
+  "jeitree.tooltip.crafts": "%s craft(s), %s each",
+  "jeitree.tooltip.catalyst": "Not used up",
+  "jeitree.tooltip.cycle": "Recipe loop: treated as raw material",
+  "jeitree.tooltip.leftover_catalyst": "Given back after use",
+  "jeitree.tooltip.default": "Default recipe",
+  "jeitree.tooltip.picked": "Picked from: %s",
+
+  "jeitree.help": "Controls",
+  "jeitree.help.1": "Drag: move   Scroll: zoom",
+  "jeitree.help.2": "Click a node: choose its recipe in JEI",
+  "jeitree.help.3": "Right-click: fold   Shift+right-click: make raw / reset",
+  "jeitree.help.4": "R / U on anything: JEI recipes / uses",
+  "jeitree.help.5": "Ctrl+C: clear the tree   Esc: back"
+}
