@@ -14,9 +14,21 @@ set -a
 # shellcheck disable=SC1090
 source "$ENV_FILE"
 set +a
-for v in CURSEFORGE_ACCESS_TOKEN MODRINTH_ACCESS_TOKEN; do
-    [[ -n "${!v:-}" ]] || { echo "$v is not set in $ENV_FILE" >&2; exit 1; }
+# Upload only to sites that have a project ID in gradle.properties (and a token).
+prop() { sed -n "s/^$1=//p" gradle.properties | tr -d '[:space:]'; }
+targets=()
+for site in curseforge modrinth; do
+    token="${site^^}_ACCESS_TOKEN"
+    if [[ -z "$(prop "${site}_id")" ]]; then
+        echo "Skipping $site: no ${site}_id in gradle.properties"; unset "$token"
+    elif [[ -z "${!token:-}" ]]; then
+        echo "$token is not set in $ENV_FILE" >&2; exit 1
+    else
+        targets+=("$site")
+    fi
 done
+[[ ${#targets[@]} -gt 0 ]] || { echo "Nothing to upload to." >&2; exit 1; }
+echo "Uploading to: ${targets[*]}${1:+ ($1)}"
 
 args=()
 [[ "${1:-}" == "--dry" ]] && args+=(-Pdry)
