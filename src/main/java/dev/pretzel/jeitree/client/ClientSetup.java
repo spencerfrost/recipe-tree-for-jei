@@ -5,7 +5,7 @@ import dev.pretzel.jeitree.TreeManager;
 import dev.pretzel.jeitree.gui.RecipeTreeScreen;
 import dev.pretzel.jeitree.gui.RecipesGuiButtons;
 import dev.pretzel.jeitree.gui.ResolveState;
-import dev.pretzel.jeitree.jei.JeiInternals;
+import dev.pretzel.jeitree.jei.JeiCompat;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
@@ -60,7 +60,7 @@ public final class ClientSetup {
 
     private static void onScreenOpen(ScreenOpenEvent event) {
         Screen next = event.getScreen();
-        if (next == null || !(next instanceof RecipeTreeScreen || JeiInternals.isRecipesGui(next))) {
+        if (next == null || !(next instanceof RecipeTreeScreen || JeiCompat.isRecipesGui(next))) {
             ResolveState.clear();
         }
     }

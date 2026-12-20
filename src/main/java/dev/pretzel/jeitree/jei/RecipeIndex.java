@@ -50,7 +50,7 @@ public final class RecipeIndex {
 
     <T> List<IRecipeSlotView> slots(IRecipeCategory<T> category, T recipe) {
         try {
-            return JeiInternals.slots(recipes, category, recipe).orElse(List.of());
+            return JeiCompat.slots(recipes, category, recipe).orElse(List.of());
         } catch (Throwable t) {
             LOG.warn("JEI Recipe Tree: recipe in {} failed to lay out", category.getRecipeType().getUid(), t);
             return List.of();

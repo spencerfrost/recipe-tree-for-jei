@@ -177,6 +177,17 @@ public final class RecipeTreeScreen extends Screen {
         for (CostView c : row) c.x -= off;
     }
 
+    /**
+     * The node to make raw to break the loop at a loop node: the node above it, which is the
+     * one that asked for the repeating ingredient. Falls back to the loop node itself when the
+     * node above is the goal.
+     */
+    private TreeNode loopBreaker(NodeView view) {
+        NodeView up = view.parent;
+        if (up != null && up.node != tree.goal && up.node.recipe != null) return up.node;
+        return view.node;
+    }
+
     private Volume build(TreeNode node, int depth) {
         boolean collapsed = tree.isCollapsed(node);
         if (node.recipe instanceof PickRecipe && node.children.size() == 1 && !collapsed) {
@@ -386,7 +397,8 @@ public final class RecipeTreeScreen extends Screen {
             if (button == 0) {
                 choose(node.ingredient);
             } else if (button == 1 && shift) {
-                if (node.recipe != null && node != tree.goal) tree.unresolve(node.ingredient);
+                if (node.cycle) tree.unresolve(loopBreaker(h.view).ingredient);
+                else if (node.recipe != null && node != tree.goal) tree.unresolve(node.ingredient);
                 else if (tree.hasOwnResolution(node.ingredient)) tree.reset(node.ingredient);
                 changed();
             } else if (button == 1 && node.recipe != null) {
@@ -621,7 +633,9 @@ public final class RecipeTreeScreen extends Screen {
             if (n.recipe != null && !n.children.isEmpty()) {
                 l.add(new TranslatableComponent("jeitree.tooltip.fold").withStyle(ChatFormatting.DARK_GRAY));
             }
-            if (n.recipe != null && n != tree.goal) {
+            if (n.cycle) {
+                l.add(new TranslatableComponent("jeitree.tooltip.break_loop", GuiDraw.name(loopBreaker(view).ingredient)).withStyle(ChatFormatting.DARK_GRAY));
+            } else if (n.recipe != null && n != tree.goal) {
                 l.add(new TranslatableComponent("jeitree.tooltip.unresolve").withStyle(ChatFormatting.DARK_GRAY));
             } else if (n.recipe == null && tree.hasOwnResolution(n.ingredient)) {
                 l.add(new TranslatableComponent("jeitree.tooltip.reset").withStyle(ChatFormatting.DARK_GRAY));

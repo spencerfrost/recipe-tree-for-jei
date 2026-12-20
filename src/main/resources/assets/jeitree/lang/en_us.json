@@ -29,6 +29,7 @@
   "jeitree.tooltip.crafts": "%s craft(s), %s each",
   "jeitree.tooltip.catalyst": "Not used up",
   "jeitree.tooltip.cycle": "Recipe loop: treated as raw material",
+  "jeitree.tooltip.break_loop": "Shift+right-click: break the loop (make %s raw)",
   "jeitree.tooltip.leftover_catalyst": "Given back after use",
   "jeitree.tooltip.default": "Default recipe",
   "jeitree.tooltip.picked": "Picked from: %s",

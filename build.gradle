@@ -17,12 +17,10 @@ dependencies {
     mappings loom.officialMojangMappings()
     forge "net.minecraftforge:forge:${project.forge_version}"
 
-    // Pinned to the JEI build in the Wold's Vaults pack.
-    modCompileOnly "mezz.jei:jei-1.18.2-common-api:${project.jei_version}"
-    modCompileOnly "mezz.jei:jei-1.18.2-forge-api:${project.jei_version}"
-    // Full JEI jar: compile access to internals (read only via reflection) and runClient.
-    modCompileOnly "mezz.jei:jei-1.18.2-forge:${project.jei_version}"
-    modLocalRuntime "mezz.jei:jei-1.18.2-forge:${project.jei_version}"
+    // Supports JEI 10.2.1+ on 1.18.2. See JeiCompat for how each version is handled.
+    modCompileOnly "mezz.jei:jei-1.18.2-common-api:${project.jei_api_version}"
+    modCompileOnly "mezz.jei:jei-1.18.2-forge-api:${project.jei_api_version}"
+    modLocalRuntime "mezz.jei:jei-1.18.2-forge:${findProperty('jei') ?: project.jei_runtime_version}"
 
     testImplementation "org.junit.jupiter:junit-jupiter:5.10.1"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.10.1"
@@ -48,3 +46,22 @@ java {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
 }
+
+// Every JEI reference in our bytecode must exist in each supported JEI build, except in
+// code behind a JeiCompat check (see scripts/check-jei-compat.py). Runs with `check`.
+def jeiCompatVersions = ["10.2.1.1006", project.jei_api_version]
+jeiCompatVersions.eachWithIndex { v, i ->
+    configurations.create("jeiCompat$i") { transitive = false }
+    dependencies.add("jeiCompat$i", "mezz.jei:jei-1.18.2-forge:$v")
+}
+tasks.register("checkJeiCompat", Exec) {
+    dependsOn tasks.named("classes")
+    def jars = jeiCompatVersions.indices.collect { configurations.getByName("jeiCompat$it") }
+    def classesDir = sourceSets.main.java.classesDirectory
+    inputs.files(jars)
+    inputs.dir(classesDir)
+    doFirst {
+        commandLine(["python3", "-I", "scripts/check-jei-compat.py", classesDir.get().asFile.path] + jars.collect { it.singleFile.path })
+    }
+}
+tasks.named("check") { dependsOn "checkJeiCompat" }

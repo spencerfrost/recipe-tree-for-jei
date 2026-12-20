@@ -27,6 +27,6 @@ EMI-style recipe tree (bill of materials) for JEI: pick a recipe for each ingred
 [[dependencies.jeitree]]
     modId="jei"
     mandatory=true
-    versionRange="[10.2.1,10.3)"
+    versionRange="[10.2.1,11)"
     ordering="AFTER"
     side="CLIENT"

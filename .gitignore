@@ -5,3 +5,6 @@ run/
 .idea/
 *.iml
 out/
+
+# Secrets (tokens for publishing)
+.env
