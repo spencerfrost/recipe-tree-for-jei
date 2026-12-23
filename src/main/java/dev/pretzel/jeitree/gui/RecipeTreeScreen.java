@@ -4,14 +4,18 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.pretzel.jeitree.TreeManager;
+import dev.pretzel.jeitree.jei.Bookmarks;
 import dev.pretzel.jeitree.jei.JeiRecipe;
 import dev.pretzel.jeitree.jei.JeiStacks;
+import dev.pretzel.jeitree.jei.PlayerInventory;
 import dev.pretzel.jeitree.tree.Ingredient;
 import dev.pretzel.jeitree.tree.PickRecipe;
+import dev.pretzel.jeitree.tree.Progress;
 import dev.pretzel.jeitree.tree.RecipeTree;
 import dev.pretzel.jeitree.tree.Stack;
 import dev.pretzel.jeitree.tree.TreeCost;
 import dev.pretzel.jeitree.tree.TreeNode;
+import dev.pretzel.jeitree.tree.TreeRecipe;
 import mezz.jei.api.gui.handlers.IGuiProperties;
 import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.recipe.RecipeIngredientRole;
@@ -32,6 +36,7 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The recipe tree screen. Port of EMI's BoMScreen: the goal at the top, one row per
@@ -43,6 +48,10 @@ public final class RecipeTreeScreen extends Screen {
     private static final int COST_GAP = 8;
     private static final int COSTS_PER_ROW = 16;
     private static final int LINE = 0xFFFFFFFF, LINE_HOVER = 0xFF8099FF, LINE_DIM = 0xFF808080;
+    // Craft mode colours (EMI's): done is green, partly there is purple.
+    private static final int DONE_LINE = 0xFF1ACC80, PARTIAL_LINE = 0xFFCC33E6;
+    private static final int DONE_FILL = 0x901ACC80, PARTIAL_FILL = 0x90CC33E6;
+    private static final int INVENTORY_POLL_TICKS = 10;
 
     // View state survives reopening the screen, and resets when the tree changes.
     private static int zoom = 0;
@@ -52,11 +61,16 @@ public final class RecipeTreeScreen extends Screen {
     private final Screen parent;
     private RecipeTree tree;
     private TreeCost cost;
+    /** Craft mode only: what the inventory covers (its costs are what's still missing). */
+    private TreeCost progress;
+    private Map<String, Long> inventory = Map.of();
+    private int ticks;
     private final List<NodeView> nodes = new ArrayList<>();
     private final List<CostView> costs = new ArrayList<>();
     private final List<CostView> leftovers = new ArrayList<>();
     private int minLeft, maxRight, costTitleY, leftoverTitleY, contentBottom;
     private int batchX, batchY, batchW, batchH;
+    private int modeX, bookmarkX, buttonsY;
     private double scrollAcc;
 
     // Tag picker overlay.
@@ -64,6 +78,7 @@ public final class RecipeTreeScreen extends Screen {
     private int pickScroll;
 
     private Component flash;
+    private int flashColor;
     private long flashUntil;
 
     private static List<Component> pendingTooltip;
@@ -127,6 +142,8 @@ public final class RecipeTreeScreen extends Screen {
         if (tree == null || !TreeManager.ready()) return;
 
         cost = tree.cost();
+        inventory = PlayerInventory.snapshot(TreeManager.index().stacks());
+        progress = TreeManager.craftMode() ? tree.progress(inventory) : null;
         Volume v = build(tree.goal, 0);
         int center = (v.maxRight() + v.minLeft()) / 2;
         for (NodeView n : v.nodes) n.x -= center;
@@ -144,6 +161,9 @@ public final class RecipeTreeScreen extends Screen {
 
         int rows = v.depth();
         costTitleY = rows * ROW + 4;
+        modeX = font.width(new TranslatableComponent("jeitree.screen.total")) / 2 + 6;
+        bookmarkX = modeX + 16;
+        buttonsY = costTitleY - 3;
         int y = layoutCosts(cost.costs(), costs, costTitleY + 12, false);
         leftoverTitleY = y + 8;
         List<TreeCost.Amount> left = cost.remainders();
@@ -263,6 +283,11 @@ public final class RecipeTreeScreen extends Screen {
         font.drawShadow(ps, "x" + tree.batches(), batchX + 6, batchY + batchH / 2f - 4, batchColor);
 
         drawCenteredString(ps, font, new TranslatableComponent("jeitree.screen.total"), 0, costTitleY, 0xFFFFFF);
+        boolean craft = TreeManager.craftMode();
+        GuiDraw.smallButton(ps, modeX, buttonsY, !picking && inMode(tx, ty), GuiDraw.Icon.PICKAXE, craft ? 0xFF1ACC80 : 0xFF404040);
+        if (Bookmarks.available()) {
+            GuiDraw.smallButton(ps, bookmarkX, buttonsY, !picking && inBookmark(tx, ty), GuiDraw.Icon.BOOKMARK, 0xFF404040);
+        }
         for (CostView c : costs) c.render(ps);
         if (!leftovers.isEmpty()) {
             drawCenteredString(ps, font, new TranslatableComponent("jeitree.screen.leftovers"), 0, leftoverTitleY, 0xFFFFFF);
@@ -277,7 +302,7 @@ public final class RecipeTreeScreen extends Screen {
         drawCenteredString(ps, font, "?", hx + 6, hy + 2, 0xFFFFFF);
 
         if (flash != null && System.currentTimeMillis() < flashUntil) {
-            drawCenteredString(ps, font, flash, width / 2, height - 24, 0xFF8080);
+            drawCenteredString(ps, font, flash, width / 2, height - 24, flashColor);
         }
 
         if (picking) {
@@ -287,10 +312,20 @@ public final class RecipeTreeScreen extends Screen {
         } else if (inBatch(tx, ty)) {
             tooltip(List.of(new TranslatableComponent("jeitree.screen.batches", tree.batches()),
                 new TranslatableComponent("jeitree.screen.batches.hint").withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
+        } else if (inMode(tx, ty)) {
+            boolean on = TreeManager.craftMode();
+            List<Component> lines = new ArrayList<>();
+            lines.add(new TranslatableComponent(on ? "jeitree.screen.mode.craft" : "jeitree.screen.mode.view"));
+            lines.add(new TranslatableComponent("jeitree.screen.mode.hint.1").withStyle(ChatFormatting.GRAY));
+            lines.add(new TranslatableComponent("jeitree.screen.mode.hint.2").withStyle(ChatFormatting.GRAY));
+            tooltip(lines, mouseX, mouseY);
+        } else if (Bookmarks.available() && inBookmark(tx, ty)) {
+            tooltip(List.of(new TranslatableComponent(TreeManager.craftMode() ? "jeitree.screen.bookmark.missing" : "jeitree.screen.bookmark.all"),
+                new TranslatableComponent("jeitree.screen.bookmark.hint").withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
         } else if (helpHover) {
             List<Component> help = new ArrayList<>();
             help.add(new TranslatableComponent("jeitree.help"));
-            for (int i = 1; i <= 5; i++) help.add(new TranslatableComponent("jeitree.help." + i).withStyle(ChatFormatting.GRAY));
+            for (int i = 1; i <= 7; i++) help.add(new TranslatableComponent("jeitree.help." + i).withStyle(ChatFormatting.GRAY));
             tooltip(help, mouseX, mouseY);
         }
         super.render(ps, mouseX, mouseY, partialTick);
@@ -304,6 +339,21 @@ public final class RecipeTreeScreen extends Screen {
 
     private boolean inBatch(int tx, int ty) {
         return tx >= batchX && tx < batchX + batchW && ty >= batchY && ty < batchY + batchH;
+    }
+
+    private boolean inMode(int tx, int ty) {
+        return tree != null && tx >= modeX && tx < modeX + 13 && ty >= buttonsY && ty < buttonsY + 13;
+    }
+
+    private boolean inBookmark(int tx, int ty) {
+        return tree != null && tx >= bookmarkX && tx < bookmarkX + 13 && ty >= buttonsY && ty < buttonsY + 13;
+    }
+
+    @Override
+    public void tick() {
+        // Craft mode follows the inventory while the screen is open.
+        if (tree == null || !TreeManager.craftMode() || !TreeManager.ready() || ++ticks % INVENTORY_POLL_TICKS != 0) return;
+        if (!PlayerInventory.snapshot(TreeManager.index().stacks()).equals(inventory)) rebuild();
     }
 
     // ------------------------------------------------------------------ picker
@@ -380,11 +430,23 @@ public final class RecipeTreeScreen extends Screen {
             click();
             return true;
         }
+        if (button == 0 && inMode(tx, ty)) {
+            TreeManager.setCraftMode(!TreeManager.craftMode());
+            rebuild();
+            click();
+            return true;
+        }
+        if (button == 0 && Bookmarks.available() && inBookmark(tx, ty)) {
+            bookmarkCosts();
+            click();
+            return true;
+        }
         Hover h = hoverAt(tx, ty);
         if (h == null) return super.mouseClicked(mouseX, mouseY, button);
 
         if (h.pickMarker) {
-            if (button == 0) openPicker(h.view.pick.ingredient);
+            if (button == 0 && shift) autoResolve(h.view.pick.ingredient);
+            else if (button == 0) openPicker(h.view.pick.ingredient);
             else if (button == 1 && shift) {
                 tree.reset(h.view.pick.ingredient);
                 changed();
@@ -394,7 +456,9 @@ public final class RecipeTreeScreen extends Screen {
         }
         if (h.view != null) {
             TreeNode node = h.view.node;
-            if (button == 0) {
+            if (button == 0 && shift) {
+                autoResolve(node.ingredient);
+            } else if (button == 0) {
                 choose(node.ingredient);
             } else if (button == 1 && shift) {
                 if (node.cycle) tree.unresolve(loopBreaker(h.view).ingredient);
@@ -409,7 +473,8 @@ public final class RecipeTreeScreen extends Screen {
             return true;
         }
         if (h.cost != null && button == 0) {
-            if (!h.cost.leftover) choose(h.cost.amount.ingredient);
+            if (!h.cost.leftover && shift) autoResolve(h.cost.amount.ingredient);
+            else if (!h.cost.leftover) choose(h.cost.amount.ingredient);
             click();
             return true;
         }
@@ -433,12 +498,40 @@ public final class RecipeTreeScreen extends Screen {
         }
         Stack stack = ingredient.first();
         if (TreeManager.index().producing(stack).isEmpty()) {
-            flash = new TranslatableComponent("jeitree.screen.no_recipes", GuiDraw.name(stack));
-            flashUntil = System.currentTimeMillis() + 2500;
+            flash(new TranslatableComponent("jeitree.screen.no_recipes", GuiDraw.name(stack)), 0xFF8080);
             return;
         }
         ResolveState.start(this, ingredient.withAmount(1));
         showInJei(stack, RecipeIngredientRole.OUTPUT);
+    }
+
+    /** Shift+click: pick a recipe (or a tag's stack) from the inventory, without opening JEI. */
+    private void autoResolve(Ingredient ingredient) {
+        ingredient = ingredient.withAmount(1);
+        TreeRecipe recipe = AutoResolve.pick(ingredient, inventory, cost);
+        if (recipe == null) {
+            flash(new TranslatableComponent("jeitree.screen.no_recipes", GuiDraw.name(ingredient.first())), 0xFF8080);
+            return;
+        }
+        tree.resolve(ingredient, recipe);
+        changed();
+    }
+
+    /** Adds the raw materials (in craft mode: only what's still missing) to JEI's bookmarks. */
+    private void bookmarkCosts() {
+        List<TreeCost.Amount> list = (progress != null ? progress : cost).costs();
+        int added = 0;
+        for (TreeCost.Amount a : list) {
+            if (a.amount > 0 && Bookmarks.add(TreeManager.index().runtime(), JeiStacks.typed(GuiDraw.shown(a.ingredient)))) added++;
+        }
+        if (!Bookmarks.available()) flash(new TranslatableComponent("jeitree.screen.bookmark.failed"), 0xFF8080);
+        else flash(new TranslatableComponent("jeitree.screen.bookmark.done", added), 0x80FF80);
+    }
+
+    private void flash(Component text, int color) {
+        flash = text;
+        flashColor = color;
+        flashUntil = System.currentTimeMillis() + 2500;
     }
 
     private static void showInJei(Stack stack, RecipeIngredientRole role) {
@@ -518,6 +611,13 @@ public final class RecipeTreeScreen extends Screen {
                 showInJei(hovered, RecipeIngredientRole.INPUT);
                 return true;
             }
+            if (Bookmarks.available() && matches("key.jei.bookmark", key)) {
+                boolean added = Bookmarks.toggle(TreeManager.index().runtime(), JeiStacks.typed(hovered));
+                if (Bookmarks.available()) {
+                    flash(new TranslatableComponent(added ? "jeitree.screen.bookmark.added" : "jeitree.screen.bookmark.removed", GuiDraw.name(hovered)), 0x80FF80);
+                }
+                return true;
+            }
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
@@ -590,6 +690,10 @@ public final class RecipeTreeScreen extends Screen {
                 Stack s = GuiDraw.shown(cost.amount.ingredient);
                 l = GuiDraw.tooltip(s);
                 l.add(new TextComponent(GuiDraw.exactAmount(s, cost.amount.amount)).withStyle(ChatFormatting.AQUA));
+                if (!cost.leftover && progress != null) {
+                    l.add(new TranslatableComponent("jeitree.tooltip.covered", GuiDraw.exactAmount(s, cost.have), GuiDraw.exactAmount(s, cost.amount.amount))
+                        .withStyle(cost.have >= cost.amount.amount ? ChatFormatting.GREEN : ChatFormatting.LIGHT_PURPLE));
+                }
                 if (!cost.amount.ingredient.isSingle()) {
                     l.add(new TranslatableComponent("jeitree.tooltip.picked", GuiDraw.name(cost.amount.ingredient)).withStyle(ChatFormatting.GRAY));
                 }
@@ -598,6 +702,7 @@ public final class RecipeTreeScreen extends Screen {
                 }
                 if (!cost.leftover) {
                     l.add(new TranslatableComponent(cost.amount.ingredient.isSingle() ? "jeitree.tooltip.choose" : "jeitree.tooltip.choose_tag").withStyle(ChatFormatting.DARK_GRAY));
+                    l.add(new TranslatableComponent("jeitree.tooltip.auto").withStyle(ChatFormatting.DARK_GRAY));
                 }
                 return l;
             }
@@ -605,6 +710,7 @@ public final class RecipeTreeScreen extends Screen {
                 l = new ArrayList<>();
                 l.add(GuiDraw.name(view.pick.ingredient));
                 l.add(new TranslatableComponent("jeitree.tooltip.choose_tag").withStyle(ChatFormatting.DARK_GRAY));
+                l.add(new TranslatableComponent("jeitree.tooltip.auto").withStyle(ChatFormatting.DARK_GRAY));
                 l.add(new TranslatableComponent("jeitree.tooltip.repick").withStyle(ChatFormatting.DARK_GRAY));
                 return l;
             }
@@ -621,6 +727,14 @@ public final class RecipeTreeScreen extends Screen {
                     l.add(new TranslatableComponent("jeitree.tooltip.default").withStyle(ChatFormatting.GOLD));
                 }
             }
+            if (progress != null && n.needed > 0) {
+                if (n.have > 0) {
+                    l.add(new TranslatableComponent("jeitree.tooltip.have", GuiDraw.exactAmount(s, n.have), GuiDraw.exactAmount(s, n.needed))
+                        .withStyle(n.progress == Progress.DONE ? ChatFormatting.GREEN : ChatFormatting.LIGHT_PURPLE));
+                } else if (n.progress == Progress.DONE) {
+                    l.add(new TranslatableComponent("jeitree.tooltip.done_above").withStyle(ChatFormatting.GREEN));
+                }
+            }
             if (n.fromLeftovers > 0) {
                 l.add(new TextComponent(GuiDraw.exactAmount(s, n.fromLeftovers) + " ").append(new TranslatableComponent("jeitree.screen.leftovers").getString().toLowerCase()).withStyle(ChatFormatting.GREEN));
             }
@@ -630,6 +744,7 @@ public final class RecipeTreeScreen extends Screen {
                 l.add(new TranslatableComponent("jeitree.tooltip.picked", GuiDraw.name(view.pick.ingredient)).withStyle(ChatFormatting.GRAY));
             }
             l.add(new TranslatableComponent(n.ingredient.isSingle() ? "jeitree.tooltip.choose" : "jeitree.tooltip.choose_tag").withStyle(ChatFormatting.DARK_GRAY));
+            l.add(new TranslatableComponent("jeitree.tooltip.auto").withStyle(ChatFormatting.DARK_GRAY));
             if (n.recipe != null && !n.children.isEmpty()) {
                 l.add(new TranslatableComponent("jeitree.tooltip.fold").withStyle(ChatFormatting.DARK_GRAY));
             }
@@ -669,6 +784,9 @@ public final class RecipeTreeScreen extends Screen {
 
         boolean covered() { return node.needed > 0 && node.fromLeftovers == node.needed; }
 
+        /** Craft mode: the node's progress, or NONE outside craft mode or when nothing is needed. */
+        Progress progress() { return progress == null || node.needed == 0 ? Progress.NONE : node.progress; }
+
         void renderLines(PoseStack ps) {
             if (parent == null) return;
             int off = 19;
@@ -688,7 +806,9 @@ public final class RecipeTreeScreen extends Screen {
             boolean hovered = hover != null && hover.view == this && !hover.pickMarker;
             if (node.recipe != null && !(node.recipe instanceof PickRecipe && !tree.isCollapsed(node))) {
                 int lx = x - width / 2, hx = x + width / 2, ly = y - 11, hy = y + 10;
-                int color = hovered ? LINE_HOVER : (node.needed == 0 ? LINE_DIM : LINE);
+                Progress p = progress();
+                int color = hovered ? LINE_HOVER : node.needed == 0 ? LINE_DIM
+                    : p == Progress.DONE ? DONE_LINE : p == Progress.PARTIAL ? PARTIAL_LINE : LINE;
                 boolean collapsed = tree.isCollapsed(node) && !node.children.isEmpty();
                 vline(ps, x, hy + 1, collapsed ? hy + 3 : hy + 8, color);
                 if (hasRecipeBox()) {
@@ -697,6 +817,8 @@ public final class RecipeTreeScreen extends Screen {
                 }
             }
             int ix = itemX(), iy = y - 8;
+            Progress p = progress();
+            if (p != Progress.NONE) fill(ps, ix, iy, ix + 16, iy + 16, p == Progress.DONE ? DONE_FILL : PARTIAL_FILL);
             if (hovered) fill(ps, ix, iy, ix + 16, iy + 16, 0x60FFFFFF);
             GuiDraw.stack(ps, GuiDraw.shown(node.ingredient), ix, iy);
             if (node.cycle) GuiDraw.box(ps, ix - 1, iy - 1, ix + 16, iy + 16, 0xFFFF5050);
@@ -740,13 +862,25 @@ public final class RecipeTreeScreen extends Screen {
         final TreeCost.Amount amount;
         final boolean leftover;
         final String text;
+        /** Craft mode: how much of it the inventory covers. */
+        final long have;
         int x, y;
 
         CostView(TreeCost.Amount amount, boolean leftover) {
             this.amount = amount;
             this.leftover = leftover;
-            this.text = GuiDraw.amountText(amount.ingredient.first(), amount.amount);
+            Stack s = amount.ingredient.first();
+            String total = GuiDraw.amountText(s, amount.amount);
+            if (!leftover && progress != null) {
+                have = Math.max(0, amount.amount - progress.costOf(amount.ingredient.key()));
+                this.text = have < amount.amount ? GuiDraw.amountText(s, have) + "/" + total : total;
+            } else {
+                have = 0;
+                this.text = total;
+            }
         }
+
+        boolean missing() { return !leftover && progress != null && have < amount.amount; }
 
         boolean contains(int tx, int ty) {
             return tx >= x && tx < x + 16 && ty >= y && ty < y + 16;
@@ -754,7 +888,7 @@ public final class RecipeTreeScreen extends Screen {
 
         void render(PoseStack ps) {
             GuiDraw.stack(ps, GuiDraw.shown(amount.ingredient), x, y);
-            GuiDraw.amount(ps, text, x, y);
+            GuiDraw.amount(ps, text, x, y, missing() ? 0xFF6060 : 0xFFFFFF);
             if (!amount.ingredient.isSingle()) {
                 ps.pushPose();
                 ps.translate(0, 0, 250);

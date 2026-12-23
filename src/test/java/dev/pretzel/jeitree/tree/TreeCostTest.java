@@ -207,4 +207,58 @@ class TreeCostTest {
         assertEquals(1, c.costOf("log"));
         assertEquals(2, c.remainderOf("stick"));
     }
+
+    // --- craft mode (inventory progress) ---
+
+    @Test
+    void inventoryCoversPartOfAnIntermediate() {
+        // 16 torches need 4 sticks (1 craft, 2 planks). Holding 2 planks: no log needed.
+        RecipeTree tree = new RecipeTree(TORCH_R, defaults(PLANKS, STICKS));
+        tree.setBatches(4);
+        TreeCost p = tree.progress(java.util.Map.of("oak_planks", 2L, "coal", 1L));
+        TreeNode coal = tree.goal.children.get(0), stick = tree.goal.children.get(1);
+        TreeNode planks = stick.children.get(0);
+        assertEquals(Progress.PARTIAL, coal.progress);
+        assertEquals(1, coal.have);
+        assertEquals(3, coal.missing);
+        assertEquals(Progress.NONE, stick.progress);
+        assertEquals(Progress.DONE, planks.progress);
+        assertEquals(Progress.DONE, planks.children.get(0).progress, "log under covered planks counts as done");
+        assertEquals(3, p.costOf("coal"), "costs are what's still missing");
+        assertEquals(0, p.costOf("log"));
+        // The plain pass is untouched.
+        assertEquals(4, tree.cost().costOf("coal"));
+        assertEquals(2, planks.needed);
+    }
+
+    @Test
+    void inventoryHoldingTheGoalCompletesEverything() {
+        RecipeTree tree = new RecipeTree(TABLE_R, defaults(PLANKS));
+        TreeCost p = tree.progress(java.util.Map.of("crafting_table", 1L));
+        assertEquals(Progress.DONE, tree.goal.progress);
+        assertEquals(Progress.DONE, tree.goal.children.get(0).progress);
+        assertTrue(p.costs().isEmpty());
+    }
+
+    @Test
+    void inventoryCatalystIsNotUsedUp() {
+        R plate = new R("plate3", List.of(i(INGOT, 1)), List.of(i(HAMMER, 1)), List.of(i(Stack.of("plate"), 1)));
+        R plates = new R("plates", List.of(i(Stack.of("plate"), 1)), List.of(i(HAMMER, 1)), List.of(i(Stack.of("plates"), 1)));
+        RecipeTree tree = new RecipeTree(plates, defaults(plate));
+        tree.progress(java.util.Map.of("hammer", 1L));
+        TreeNode hammerTop = tree.goal.children.get(1);
+        TreeNode hammerLow = tree.goal.children.get(0).children.get(1);
+        assertEquals(Progress.DONE, hammerTop.progress);
+        assertEquals(Progress.DONE, hammerLow.progress, "one hammer serves both steps");
+    }
+
+    @Test
+    void inventoryCountsForAnyStackOfATag() {
+        R table = new R("table_tag3", List.of(tag(4, OAK, BIRCH)), List.of(), List.of(i(TABLE, 1)));
+        RecipeTree tree = new RecipeTree(table, new Resolutions());
+        TreeCost p = tree.progress(java.util.Map.of("birch_planks", 3L));
+        TreeNode planks = tree.goal.children.get(0);
+        assertEquals(Progress.PARTIAL, planks.progress);
+        assertEquals(1, p.costOf(planks.ingredient.key()));
+    }
 }

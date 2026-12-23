@@ -17,20 +17,26 @@ In the tree screen:
 |---|---|
 | Left-click a node or a raw material | Opens JEI for that item. A green tick button appears on each recipe: click it to use that recipe in the tree. |
 | Left-click a tag ingredient (`#`) | Pick which item to use (for example oak planks for any planks) |
+| Shift+left-click | Choose for you, from your inventory: a recipe you can craft now (default first), else the default, else JEI's first; for a tag, an item you have |
 | Right-click a node | Fold or unfold it |
 | Shift+right-click | Treat it as a raw material; on a raw node, go back to the default recipe; on a red loop node, make the node above it raw to break the loop |
 | Scroll / drag | Zoom / move |
 | Scroll on `xN` | Change the batch count (Shift: ×10). Right-click it for the batch count with the least waste. |
 | R / U | JEI recipes / uses of the hovered item |
+| A (JEI's bookmark key) | Add or remove a JEI bookmark for the hovered item |
+| Pickaxe button (by Total cost) | Craft mode on/off |
+| Bookmark button (by Total cost) | Add the raw materials to JEI's bookmarks (in craft mode, only what's missing) |
 | Ctrl+C | Clear the tree |
 
 **Open recipe tree** reopens the last tree. It's unbound by default, so bind it in Controls (or Controlling). Nodes marked `C` are catalysts: needed once, not used up. Dimmed nodes are fully covered by leftovers from elsewhere in the tree.
 
-Defaults and the current tree are saved in `config/jeitree.json`.
+**Craft mode** (port of EMI's) uses your main inventory, hotbar and offhand. Nodes you have all of turn green and nodes you have some of turn purple. Total cost shows `have/needed` in red for what's still missing. What you hold counts first, then the rest is worked out as usual, so holding planks means no logs for them. The screen rechecks the inventory every half second.
+
+Defaults, craft mode and the current tree are saved in `config/jeitree.json`.
 
 ## Not done yet
 
-There's no inventory progress or "craft mode" colours yet, and no shift-click auto-resolve. Chance outputs count as certain (JEI 10 has no chance data). There's no way to send items to JEI bookmarks (JEI 10 has no API for it). Amounts of non-item, non-fluid ingredients (for example Mekanism chemicals) count as 1.
+Chance outputs count as certain (JEI 10 has no chance data). Bookmarks have no amounts (JEI's don't). EMI's "synthetic favorites" (crafting steps in the sidebar) aren't there, since JEI bookmarks can only hold ingredients. Non-item, non-fluid ingredients without a `getAmount()` method count as 1.
 
 ## How it hooks into JEI
 
@@ -41,7 +47,9 @@ The mod has **no mixins**, so it can't clash with other mods' JEI mixins (Wold's
 | 10.61 and later | public `IRecipeLayoutDrawable.getRecipeSlotsView()` | public recipe button API (`IAdvancedRegistration.addRecipeButtonFactory`), in [`ModernButtons`](src/main/java/dev/pretzel/jeitree/gui/ModernButtons.java) |
 | 10.2.x | [`LegacyJei`](src/main/java/dev/pretzel/jeitree/jei/LegacyJei.java) reads `RecipeLayoutLegacyAdapter.recipeLayout` by reflection | drawn and clicked through Forge screen events ([`RecipesGuiButtons`](src/main/java/dev/pretzel/jeitree/gui/RecipesGuiButtons.java)), reading `RecipesGui.recipeLayouts` by reflection |
 
-The mod compiles against the newest 1.18.2 JEI API. `LegacyJei` only ever touches JEI internals by name, so nothing links against internal classes. If the reflection fails, the mod logs one error and turns that feature off; it doesn't crash. The JEI log line `Recipe Tree for JEI: JEI <version>: recipe slots via …, recipe buttons via …` shows which path is in use.
+Bookmarks use the public `IJeiRuntime.getBookmarkManager()` on newer JEI ([`ModernBookmarks`](src/main/java/dev/pretzel/jeitree/jei/ModernBookmarks.java)). On 10.2, [`Bookmarks`](src/main/java/dev/pretzel/jeitree/jei/Bookmarks.java) reads `BookmarkOverlay.bookmarkList` by reflection and calls its public `add`/`remove`.
+
+The mod compiles against the newest 1.18.2 JEI API. `LegacyJei` only ever touches JEI internals by name, so nothing links against internal classes. If the reflection fails, the mod logs one error and turns that feature off; it doesn't crash. The JEI log line `Recipe Tree for JEI: JEI <version>: recipe slots via …, recipe buttons via …, bookmarks via …` shows which path is in use.
 
 `./gradlew check` runs [`scripts/check-jei-compat.py`](scripts/check-jei-compat.py). It reads our compiled classes, lists every JEI class, method and field they reference, and fails if any is missing from JEI 10.2.1.1006 or the newest build, unless it's in code behind a `JeiCompat` check.
 
@@ -63,8 +71,8 @@ The build uses Architectury Loom 1.5 with Mojang mappings, so names match JEI's 
 ## Layout
 
 - `tree/`: pure Java, no Minecraft. `RecipeTree`, `TreeNode`, `TreeCost`, `Resolutions` and `PickRecipe` are ports of EMI's `MaterialTree`, `MaterialNode`, `TreeCost`, `BoM` defaults and `EmiResolutionRecipe`.
-- `jei/`: the JEI side. `RecipeIndex` finds recipes by output or by saved key. `JeiRecipe` wraps a recipe. `JeiStacks` handles ingredient identity using JEI uids. `JeiCompat` picks the code path. `LegacyJei` holds the 10.2 reflection.
-- `gui/`: `RecipeTreeScreen` (port of EMI's `BoMScreen` and `TreeVolume`), `ModernButtons` and `RecipesGuiButtons` (the two button implementations), `RecipeActions` (what the buttons do), `ResolveState`, `GuiDraw`.
+- `jei/`: the JEI side. `RecipeIndex` finds recipes by output or by saved key. `JeiRecipe` wraps a recipe. `JeiStacks` handles ingredient identity using JEI uids. `JeiCompat` picks the code path. `LegacyJei` holds the 10.2 reflection. `Bookmarks` / `ModernBookmarks` add JEI bookmarks. `PlayerInventory` snapshots the inventory by stack uid.
+- `gui/`: `RecipeTreeScreen` (port of EMI's `BoMScreen` and `TreeVolume`), `ModernButtons` and `RecipesGuiButtons` (the two button implementations), `RecipeActions` (what the buttons do), `AutoResolve` (Shift+click), `ResolveState`, `GuiDraw`.
 - `data/TreeStorage`: saving to JSON.
 - `reference/` (gitignored): EMI at `1.18.2` (`18fc619`); JEI at `0218099f6`, the exact source of 10.2.1.1006; and `jei-latest`, the JEI `1.18` branch (10.81).
 

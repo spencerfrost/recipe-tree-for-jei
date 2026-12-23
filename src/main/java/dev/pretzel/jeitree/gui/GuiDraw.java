@@ -114,8 +114,13 @@ public final class GuiDraw {
         return (n / 1_000_000) + "M";
     }
 
+    /** Fluids and Mekanism chemicals are measured in millibuckets. */
+    private static boolean millibuckets(Stack stack) {
+        return stack.uid().startsWith("fluid:") || stack.uid().startsWith("mekanism.api.chemical.");
+    }
+
     public static String amountText(Stack stack, long amount) {
-        if (stack.uid().startsWith("fluid:")) {
+        if (millibuckets(stack)) {
             if (amount >= 1000 && amount % 1000 == 0) return compact(amount / 1000) + "B";
             return compact(amount) + "mB";
         }
@@ -123,15 +128,19 @@ public final class GuiDraw {
     }
 
     public static String exactAmount(Stack stack, long amount) {
-        return stack.uid().startsWith("fluid:") ? String.format("%,d mB", amount) : String.format("%,d", amount);
+        return millibuckets(stack) ? String.format("%,d mB", amount) : String.format("%,d", amount);
     }
 
     /** Amount in the bottom-right corner of a 16x16 slot at (x, y), drawn over the item. */
     public static void amount(PoseStack poseStack, String text, int x, int y) {
+        amount(poseStack, text, x, y, 0xFFFFFF);
+    }
+
+    public static void amount(PoseStack poseStack, String text, int x, int y, int color) {
         Font font = Minecraft.getInstance().font;
         poseStack.pushPose();
         poseStack.translate(0, 0, 250);
-        font.drawShadow(poseStack, text, x + 17 - font.width(text), y + 9, 0xFFFFFF);
+        font.drawShadow(poseStack, text, x + 17 - font.width(text), y + 9, color);
         poseStack.popPose();
     }
 
@@ -218,6 +227,26 @@ public final class GuiDraw {
             "XX..XX...",
             ".XXXX....",
             "..XX.....",
+            "........."}),
+        PICKAXE(new String[]{
+            "..XXXXX..",
+            ".X..X..X.",
+            "X...X...X",
+            "....X....",
+            "....X....",
+            "....X....",
+            "....X....",
+            "....X....",
+            "........."}),
+        BOOKMARK(new String[]{
+            ".XXXXXXX.",
+            ".XXXXXXX.",
+            ".XXXXXXX.",
+            ".XXXXXXX.",
+            ".XXXXXXX.",
+            ".XXX.XXX.",
+            ".XX...XX.",
+            ".X.....X.",
             "........."});
 
         private final String[] rows;

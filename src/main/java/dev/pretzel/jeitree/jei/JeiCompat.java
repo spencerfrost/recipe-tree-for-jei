@@ -7,6 +7,7 @@ import mezz.jei.api.recipe.IFocus;
 import mezz.jei.api.recipe.IRecipeManager;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.registration.IAdvancedRegistration;
+import mezz.jei.api.runtime.IJeiRuntime;
 import mezz.jei.api.runtime.IRecipesGui;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraftforge.fml.ModList;
@@ -40,13 +41,17 @@ public final class JeiCompat {
     public static final boolean BUTTON_API = classExists("mezz.jei.api.recipe.advanced.IRecipeButtonControllerFactory")
         && hasMethod(IAdvancedRegistration.class, "addRecipeButtonFactory");
 
+    /** {@code IJeiRuntime.getBookmarkManager()} exists (JEI 10.7x+); else {@link Bookmarks} uses 10.2 internals. */
+    public static final boolean BOOKMARK_API = classExists("mezz.jei.api.runtime.IBookmarkManager")
+        && hasMethod(IJeiRuntime.class, "getBookmarkManager");
+
     private JeiCompat() {}
 
     public static void logOnce() {
         String version = ModList.get().getModContainerById("jei")
             .map(c -> c.getModInfo().getVersion().toString()).orElse("?");
-        LOG.info("Recipe Tree for JEI: JEI {}: recipe slots via {}, recipe buttons via {}", version,
-            SLOTS_VIEW ? "API" : "internals", BUTTON_API ? "API" : "screen events");
+        LOG.info("Recipe Tree for JEI: JEI {}: recipe slots via {}, recipe buttons via {}, bookmarks via {}", version,
+            SLOTS_VIEW ? "API" : "internals", BUTTON_API ? "API" : "screen events", BOOKMARK_API ? "API" : "internals");
     }
 
     public static boolean isRecipesGui(Screen screen) {

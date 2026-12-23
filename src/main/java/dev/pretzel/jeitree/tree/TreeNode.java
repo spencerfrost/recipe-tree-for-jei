@@ -24,6 +24,14 @@ public final class TreeNode {
     /** Filled in by {@link TreeCost}: amount asked of this node, how much of it came from leftovers, and crafts run. */
     public long needed, fromLeftovers, crafts;
 
+    /**
+     * Filled in by {@link TreeCost#calculateProgress}: what the inventory already covers.
+     * {@link #have} is how much of this node came from the inventory, {@link #missing} how
+     * much still has to be made or gathered after that.
+     */
+    public Progress progress = Progress.NONE;
+    public long have, missing;
+
     public TreeNode(Ingredient ingredient, long amount, boolean catalyst) {
         this.ingredient = ingredient.withAmount(1);
         this.amount = Math.max(1, amount);

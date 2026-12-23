@@ -30,6 +30,7 @@ import java.util.function.Function;
  * <pre>
  * { "version": 1,
  *   "defaults": ["minecraft:crafting|minecraft:oak_planks", ...],
+ *   "craftMode": false,
  *   "tree": { "goalRecipe": key, "goal": ingredientKey, "batches": 1,
  *             "resolutions": { ingredientKey: recipeKey | "pick|uid" | "none" },
  *             "collapsed": [ingredientKey, ...] } }
@@ -46,12 +47,18 @@ public final class TreeStorage {
         this.file = file;
     }
 
-    public void save(Resolutions defaults, RecipeTree tree) {
+    /** Craft mode as read by the last {@link #load}. */
+    private boolean craftMode;
+
+    public boolean craftMode() { return craftMode; }
+
+    public void save(Resolutions defaults, RecipeTree tree, boolean craftMode) {
         JsonObject root = new JsonObject();
         root.addProperty("version", 1);
         JsonArray d = new JsonArray();
         defaults.keys().forEach(d::add);
         root.add("defaults", d);
+        root.addProperty("craftMode", craftMode);
         if (tree != null) {
             JsonObject t = new JsonObject();
             t.addProperty("goalRecipe", tree.goalRecipe().key());
@@ -100,6 +107,7 @@ public final class TreeStorage {
             defaults.clear();
             return null;
         }
+        craftMode = root.has("craftMode") && root.get("craftMode").getAsBoolean();
 
         List<String> keys = new ArrayList<>();
         if (root.has("defaults")) {

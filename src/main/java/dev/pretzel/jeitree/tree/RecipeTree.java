@@ -124,6 +124,13 @@ public final class RecipeTree {
         return cost;
     }
 
+    /** Craft mode: what the inventory ({@code stack uid -> count}) covers. See {@link TreeCost#calculateProgress}. */
+    public TreeCost progress(Map<String, Long> inventory) {
+        TreeCost cost = new TreeCost();
+        cost.calculateProgress(this, inventory);
+        return cost;
+    }
+
     /** Smallest batch count (up to {@code limit}) with no overproduction, or 1. */
     public long idealBatches(long limit) {
         long saved = batches;

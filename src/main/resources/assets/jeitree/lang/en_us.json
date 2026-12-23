@@ -18,6 +18,17 @@
   "jeitree.screen.batches.hint": "Scroll to change (Shift: ×10). Right-click: least waste.",
   "jeitree.screen.pick": "Pick one for %s",
   "jeitree.screen.pick.hint": "Click one to use it. Esc to cancel.",
+  "jeitree.screen.mode.view": "Craft mode: off",
+  "jeitree.screen.mode.craft": "Craft mode: on",
+  "jeitree.screen.mode.hint.1": "Shows what your inventory already covers:",
+  "jeitree.screen.mode.hint.2": "green = have it all, purple = have some",
+  "jeitree.screen.bookmark.all": "Bookmark the total cost",
+  "jeitree.screen.bookmark.missing": "Bookmark what's still missing",
+  "jeitree.screen.bookmark.hint": "Adds them to JEI's bookmarks",
+  "jeitree.screen.bookmark.done": "Bookmarked %s new item(s)",
+  "jeitree.screen.bookmark.added": "Bookmarked %s",
+  "jeitree.screen.bookmark.removed": "Removed bookmark for %s",
+  "jeitree.screen.bookmark.failed": "Couldn't reach JEI's bookmarks (see the log)",
 
   "jeitree.tooltip.choose": "Left-click: choose a recipe",
   "jeitree.tooltip.choose_tag": "Left-click: pick which one to use",
@@ -33,11 +44,17 @@
   "jeitree.tooltip.leftover_catalyst": "Given back after use",
   "jeitree.tooltip.default": "Default recipe",
   "jeitree.tooltip.picked": "Picked from: %s",
+  "jeitree.tooltip.auto": "Shift+left-click: pick from your inventory",
+  "jeitree.tooltip.have": "In inventory: %s / %s",
+  "jeitree.tooltip.covered": "Covered by your inventory: %s / %s",
+  "jeitree.tooltip.done_above": "Not needed: you already have what it's for",
 
   "jeitree.help": "Controls",
   "jeitree.help.1": "Drag: move   Scroll: zoom",
   "jeitree.help.2": "Click a node: choose its recipe in JEI",
-  "jeitree.help.3": "Right-click: fold   Shift+right-click: make raw / reset",
-  "jeitree.help.4": "R / U on anything: JEI recipes / uses",
-  "jeitree.help.5": "Ctrl+C: clear the tree   Esc: back"
+  "jeitree.help.3": "Shift+click: pick a recipe from your inventory",
+  "jeitree.help.4": "Right-click: fold   Shift+right-click: make raw / reset",
+  "jeitree.help.5": "R / U / A on anything: JEI recipes / uses / bookmark",
+  "jeitree.help.6": "Pickaxe button by Total cost: craft mode",
+  "jeitree.help.7": "Ctrl+C: clear the tree   Esc: back"
 }

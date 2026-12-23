@@ -18,6 +18,7 @@ from pathlib import Path
 GUARDED = {
     "dev/pretzel/jeitree/gui/ModernButtons": "only loaded when JeiCompat.BUTTON_API",
     "dev/pretzel/jeitree/jei/JeiCompat": "getRecipeSlotsView only when JeiCompat.SLOTS_VIEW",
+    "dev/pretzel/jeitree/jei/ModernBookmarks": "only called when JeiCompat.BOOKMARK_API",
 }
 
 

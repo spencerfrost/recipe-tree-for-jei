@@ -13,12 +13,14 @@ import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Turns JEI ingredients into tree {@link Stack}s and {@link Ingredient}s. */
 public final class JeiStacks {
@@ -37,12 +39,40 @@ public final class JeiStacks {
         return type.getIngredientClass().getName();
     }
 
-    /** Amount in a JEI ingredient: item count, fluid millibuckets, else 1. */
+    /**
+     * Amount in a JEI ingredient: item count, fluid millibuckets, else whatever a public
+     * no-argument {@code getAmount()} returns (Mekanism chemicals and most other
+     * fluid-like types have one), else 1.
+     */
     public static long amount(ITypedIngredient<?> typed) {
         Object o = typed.getIngredient();
         if (o instanceof ItemStack s) return Math.max(1, s.getCount());
         if (o instanceof FluidStack f) return Math.max(1, f.getAmount());
+        Method m = AMOUNT_GETTERS.computeIfAbsent(o.getClass(), JeiStacks::amountGetter).orElse(null);
+        if (m != null) {
+            try {
+                return Math.max(1, ((Number) m.invoke(o)).longValue());
+            } catch (Throwable ignored) {
+            }
+        }
         return 1;
+    }
+
+    private static final Map<Class<?>, Optional<Method>> AMOUNT_GETTERS = new ConcurrentHashMap<>();
+
+    private static Optional<Method> amountGetter(Class<?> type) {
+        try {
+            Method m = type.getMethod("getAmount");
+            Class<?> r = m.getReturnType();
+            if (r == long.class || r == int.class || r == Long.class || r == Integer.class) return Optional.of(m);
+        } catch (Throwable ignored) {
+        }
+        return Optional.empty();
+    }
+
+    /** Uid of an item stack, the same as {@link #stack} would give it. */
+    public String uid(ItemStack item) {
+        return uid(runtime.createTypedIngredient(VanillaTypes.ITEM_STACK, item));
     }
 
     public <T> String uid(ITypedIngredient<T> typed) {
